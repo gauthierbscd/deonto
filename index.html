@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Déonto">
+<title>Déonto</title>
+<meta name="claude:search" content="Application de révision de l'épreuve de déontologie du DEC : fiches de cours illustrées, banque de questions, 21 annales chronométrées avec corrigé, planning semaine par semaine et suivi de progression. Style néo-brutaliste : fond crème, contours noirs, ombres franches et aplats de couleurs vives. Proche d'une app de cartes de révision ou d'un carnet d'examen.">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#FFF6E5">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE  : carnet de révision exigeant mais énergique, pour une candidate au DEC.
+   IDEA   : un classeur de fiches néo-brutaliste, blocs à contour noir et ombre pleine.
+   PICTURE: le compte à rebours J-xxx et son anneau de progression, sur aplat bleu.
+   COLOUR/TYPE : crème, encre noire, aplats bleu/jaune/vert/corail ; Space Grotesk + texte système.
+   LAYOUT : barre d'onglets, colonnes qui s'adaptent ; une fiche passe sur deux colonnes en paysage. */
+:root{color-scheme:light dark;
+--bg:light-dark(#FFF6E5,#141414);--card:light-dark(#FFFFFF,#1F1F1F);--ink:light-dark(#111111,#F2F2F2);--muted:light-dark(#4A4A4A,#B8B8B8);--line:light-dark(#11111126,#F2F2F226);
+--noir:#111;--bleu:#6C8CFF;--jaune:#FFD84D;--vert:#3DD68C;--rose:#FF8FB8;--corail:#FF6B5E;--violet:#B79CFF;--orange:#FFA552;--cyan:#5CD6E8;--gris:#D6D6D6;
+--jauneC:#FFF1B8;--corailC:#FFE1DC;--violetC:#ECE4FF;--bleuC:#E3E9FF;--vertC:#D9F7E8;
+--titre:"Space Grotesk",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+h1,h2,h3,h4,.t{font-family:var(--titre);font-weight:700;line-height:1.1;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.neo{background:var(--card);border:2px solid var(--ink);border-radius:12px;box-shadow:4px 4px 0 var(--ink)}
+.fill{color:var(--noir)!important;border-color:var(--noir)}
+.wrap{max-width:1400px;margin:0 auto;padding:22px max(3vw,16px) 60px}
+.muted{color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:12px 20px;border:2px solid var(--ink);border-radius:12px;background:var(--jaune);color:var(--noir);font-family:var(--titre);font-weight:700;font-size:17px;box-shadow:4px 4px 0 var(--ink);cursor:pointer;transition:transform .08s,box-shadow .08s;text-align:center}
+.btn:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--ink)}
+.btn:focus-visible,.tab:focus-visible,.card-btn:focus-visible{outline:3px solid var(--bleu);outline-offset:3px}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.btn.blanc{background:var(--card);color:var(--ink)}
+.btn.large{width:100%}
+.tag{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border:1.5px solid var(--noir);border-radius:999px;font-size:12.5px;font-weight:700;color:var(--noir);white-space:nowrap}
+.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--min,300px)),1fr))}
+.sec{margin-top:34px}.sec>h2{font-size:26px;margin-bottom:14px}
+.bar{height:12px;border:1.5px solid var(--ink);border-radius:8px;background:var(--card);overflow:hidden}
+.bar i{display:block;height:100%}
+.card-btn{all:unset;box-sizing:border-box;display:block;cursor:pointer}.grid>.card-btn>.neo{height:100%}
+.ref{font-weight:700}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:2px solid var(--ink)}
+.top .in{max-width:1400px;margin:0 auto;display:flex;align-items:center;gap:16px;padding:10px max(3vw,16px);flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--titre);font-weight:700;font-size:22px;text-decoration:none;color:var(--ink)}
+.logo b{display:grid;place-items:center;width:38px;height:38px;border:2px solid var(--ink);border-radius:9px;background:var(--jaune);color:var(--noir);box-shadow:3px 3px 0 var(--ink);font-size:18px}
+.tabs{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap}
+.tab{min-height:44px;padding:8px 16px;border:2px solid var(--ink);border-radius:10px;background:var(--card);font-family:var(--titre);font-weight:700;font-size:15px;cursor:pointer;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center}
+.tab[aria-current=page]{background:var(--ink);color:var(--bg)}
+.sync{font-size:13px;font-weight:600;color:var(--muted)}.sync[data-k=ok]{color:#1E9E62}.sync[data-k=ko]{color:var(--noir);background:var(--corail);border:1.5px solid var(--noir);border-radius:8px;padding:3px 8px}
+@media(max-width:700px){.tabs{margin-left:0;width:100%}.tab{flex:1;justify-content:center;padding:8px 6px;font-size:14px}.sync{order:3;width:100%}}
+</style>
+<header class="top"><div class="in">
+  <a class="logo" href="#accueil"><b>§</b>Déonto</a>
+  <span class="sync" id="sync"></span>
+  <nav class="tabs" id="tabs">
+    <a class="tab" href="#accueil" data-r="accueil">Aujourd’hui</a>
+    <a class="tab" href="#annales" data-r="annales">Annales</a>
+    <a class="tab" href="#fiches" data-r="fiches">Fiches</a>
+    <a class="tab" href="#progression" data-r="progression">Progression</a>
+  </nav>
+</div></header>
+
+<main class="wrap" id="app"><p class="muted" id="chargement">Chargement des fiches et des annales…</p></main>
+
+<style>
+/* Accueil */
+.hero{background:var(--bleu);color:var(--noir);border-color:var(--noir);padding:26px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:22px;align-items:center;box-shadow:6px 6px 0 var(--ink);border-radius:18px}
+.hero .pill{display:inline-block;background:#fff;border:2px solid var(--noir);border-radius:999px;padding:4px 12px;font-family:var(--titre);font-weight:700;font-size:15px}
+.hero .j{font-family:var(--titre);font-weight:700;font-size:clamp(56px,9vw,92px);line-height:1;margin:12px 0}
+.hero .j small{font-size:18px;font-weight:500;display:inline-block;vertical-align:middle;margin-left:10px;line-height:1.25}
+.chips{display:flex;gap:10px;flex-wrap:wrap}
+.chip{border:2px solid var(--noir);border-radius:10px;padding:7px 12px;color:var(--noir)}
+.chip b{display:block;font-family:var(--titre);font-size:22px;line-height:1.1}.chip span{font-size:12.5px;font-weight:600}
+.ring{width:150px;height:150px}
+@media(max-width:640px){.hero{grid-template-columns:1fr}.ring{width:120px;height:120px;justify-self:start}}
+.action{display:flex;align-items:center;gap:14px;padding:14px}
+.ico{flex:none;display:grid;place-items:center;width:48px;height:48px;border:2px solid var(--noir);border-radius:10px;color:var(--noir);font-family:var(--titre);font-weight:700;font-size:20px}
+.action h3{font-size:19px}.action p{margin:2px 0 0;font-size:14px}
+.semaine{padding:16px}
+.semaine .hd{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.ligne{display:flex;align-items:baseline;gap:10px;padding:5px 0;font-size:15px}
+.ligne .ck{flex:none;width:18px;height:18px;border:2px solid var(--ink);border-radius:5px;display:inline-grid;place-items:center;font-size:12px;transform:translateY(3px)}
+.ligne.ok{color:var(--muted);text-decoration:line-through}.ligne.ok .ck{background:var(--vert);border-color:var(--noir);color:var(--noir)}
+.ligne .d{margin-left:auto;font-size:13px;color:var(--muted);text-decoration:none;white-space:nowrap}
+.hot{padding:18px;display:grid;gap:12px}
+.hot .r{display:grid;gap:5px}.hot .r div{display:flex;justify-content:space-between;gap:10px;font-size:15px;font-weight:600}.hot .r span{font-size:13px;color:var(--muted);font-weight:400;white-space:nowrap}
+.theme-card{padding:14px;min-height:140px;display:flex;flex-direction:column;gap:10px}
+.theme-card h3{font-size:17px}
+.hist{padding:0}.hist .row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border-top:1px solid var(--line)}.hist .row:first-child{border-top:0}
+</style>
+
+<style>
+/* Annales */
+.ind{padding:14px}.ind b{display:block;font-family:var(--titre);font-size:30px;line-height:1.1}.ind span{font-size:13px;font-weight:600}
+.seg{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 18px}
+.seg button{min-height:44px;padding:8px 16px;border:2px solid var(--ink);border-radius:10px;background:var(--card);font-family:var(--titre);font-weight:700;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--jaune);color:var(--noir);border-color:var(--noir);box-shadow:3px 3px 0 var(--ink)}
+.tuile{padding:16px;min-height:160px;display:flex;flex-direction:column;gap:6px}
+.tuile .an{font-family:var(--titre);font-weight:700;font-size:38px;line-height:1}
+.qrow{padding:16px;margin-bottom:14px}
+.qrow summary{cursor:pointer;list-style:none;display:grid;gap:8px}
+.qrow summary::-webkit-details-marker{display:none}
+.qrow .meta{display:flex;gap:6px;flex-wrap:wrap}
+.qrow .en{font-weight:650;white-space:pre-line}
+.qrow .corr{margin-top:12px;display:grid;gap:10px}
+.prop{display:flex;gap:8px;align-items:baseline;font-size:15px}
+.prop .l{flex:none;display:inline-grid;place-items:center;width:24px;height:24px;border:1.5px solid var(--noir);border-radius:6px;font-family:var(--titre);font-weight:700;font-size:13px;color:var(--noir);background:#fff;transform:translateY(3px)}
+.prop.bon .l{background:var(--vert)}.prop.bon{font-weight:700}
+.attendue{background:var(--vertC);color:var(--noir);border:2px solid var(--noir);border-radius:8px;padding:10px 12px;font-weight:600;white-space:pre-line}
+.verif{background:var(--jauneC);color:var(--noir);border:1.5px dashed var(--noir);border-radius:8px;padding:6px 10px;font-size:13.5px}
+.small{font-size:13.5px;color:var(--muted)}
+.rk{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 16px;border-top:1px solid var(--line);text-decoration:none;color:inherit}
+.rk:first-child{border-top:0}
+.rk .n{font-family:var(--titre);font-weight:700;color:var(--muted)}
+.chart{padding:18px;display:grid;gap:8px}
+.chart .cr{display:grid;grid-template-columns:minmax(120px,38%) minmax(0,1fr) 30px;gap:10px;align-items:center;font-size:14px}
+@media(max-width:600px){.chart .cr{grid-template-columns:minmax(0,1fr) 30px}.chart .cr .bar{grid-column:1/-1;grid-row:2}}
+</style>
+
+<style>
+/* Fiches */
+.search{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:22px}
+.search input{flex:1 1 280px;min-height:48px;padding:10px 14px;border:2px solid var(--ink);border-radius:12px;background:var(--card);color:var(--ink);font-size:16px;box-shadow:4px 4px 0 var(--ink)}
+.fcard{padding:16px;min-height:220px;display:flex;flex-direction:column;gap:9px;height:100%}
+.num{display:inline-grid;place-items:center;min-width:48px;height:40px;padding:0 8px;border:2px solid var(--noir);border-radius:8px;font-family:var(--titre);font-weight:700;font-size:22px;color:var(--noir)}
+.fcard h3{font-size:20px}
+.fcard p{margin:0;font-size:14.5px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.fhead{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;padding:24px;border-radius:16px;box-shadow:6px 6px 0 var(--ink);color:var(--noir);border-color:var(--noir)}
+.fhead .bx{display:grid;place-items:center;width:110px;height:110px;background:#fff;border:2px solid var(--noir);border-radius:12px;font-family:var(--titre);font-weight:700;text-align:center;line-height:1}
+.fhead .bx small{font-size:13px;display:block}.fhead .bx span{font-size:52px}
+.fhead h1{font-size:clamp(26px,3.4vw,38px);margin:10px 0}
+.fhead p{margin:0;font-size:17px;font-weight:500}
+@media(max-width:600px){.fhead{grid-template-columns:1fr}.fhead .bx{width:84px;height:84px}.fhead .bx span{font-size:38px}}
+.cols{display:grid;gap:26px;margin-top:26px}
+@media(min-width:1000px){.cols{grid-template-columns:minmax(0,1fr) min(400px,32%)}.cols .side{position:sticky;top:90px;align-self:start;max-height:calc(100vh - 110px);overflow:auto;padding:0 8px 8px 0}}
+.stack{display:grid;gap:24px;align-content:start}
+.retenir{background:var(--jauneC);color:var(--noir);border-color:var(--noir);padding:20px}
+.retenir h3{font-size:22px;margin-bottom:10px}
+.retenir li{display:flex;gap:10px;align-items:baseline;margin:8px 0;font-size:15.5px}
+.retenir li i{flex:none;font-style:normal;display:inline-grid;place-items:center;width:22px;height:22px;border:1.5px solid var(--noir);border-radius:50%;background:var(--jaune);font-family:var(--titre);font-weight:700;font-size:12px;transform:translateY(3px)}
+.retenir ul,.sect ul{list-style:none;margin:0;padding:0}
+.sect{padding:20px}
+.sect h3{display:flex;align-items:center;gap:12px;font-size:22px;margin-bottom:12px}
+.sect h3 .sq{flex:none;display:grid;place-items:center;width:34px;height:34px;border:2px solid var(--noir);border-radius:8px;color:var(--noir);font-size:16px}
+.sect p{margin:0 0 10px;font-size:17px;line-height:1.65}
+.sect li{position:relative;padding-left:22px;margin:7px 0;font-size:17px;line-height:1.6}
+.sect li::before{content:"";position:absolute;left:2px;top:.55em;width:9px;height:9px;border:1.5px solid var(--ink);background:var(--c)}
+.vis{padding:18px}
+.vis .vh{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.vis .vh .sq{display:grid;place-items:center;width:30px;height:30px;border:2px solid var(--noir);border-radius:7px;color:var(--noir);font-weight:700;font-family:var(--titre)}
+.vis .vh h4{font-size:19px}
+.tiles{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr))}
+.tiles>div{border:2px solid var(--noir);border-radius:10px;box-shadow:3px 3px 0 var(--ink);padding:12px;color:var(--noir);min-height:96px}
+.tiles b{display:block;font-family:var(--titre);font-size:26px;line-height:1.1;overflow-wrap:anywhere}.tiles span{font-size:13.5px;font-weight:500}
+.steps{display:grid;gap:0}
+.step{display:grid;grid-template-columns:32px minmax(0,1fr);gap:14px}
+.step .k{display:flex;flex-direction:column;align-items:center}
+.step .k b{display:grid;place-items:center;width:32px;height:32px;border:2px solid var(--noir);border-radius:8px;color:var(--noir);font-family:var(--titre)}
+.step .k i{flex:1;width:2px;background:var(--ink);min-height:14px}
+.step .tx{padding:4px 0 14px}.step .tx strong{display:block}
+.hier{display:grid;gap:4px}
+.hier .h{border:2px solid var(--noir);border-radius:10px;box-shadow:3px 3px 0 var(--ink);padding:10px 12px;color:var(--noir)}
+.hier .h strong{display:block}.hier .ar{font-weight:700;padding-left:18px}
+.tbl{width:100%;border-collapse:separate;border-spacing:0;border:2px solid var(--ink);border-radius:8px;overflow:hidden;font-size:14.5px}
+.tbl th{text-align:left;padding:9px 10px;color:var(--noir);font-family:var(--titre);border-bottom:2px solid var(--ink)}
+.tbl td{padding:9px 10px;vertical-align:top;border-top:1px solid var(--line)}
+.tbl td:first-child{font-weight:700}
+.frise .j{display:grid;grid-template-columns:96px 14px minmax(0,1fr);gap:12px}
+.frise .dt{justify-self:start;align-self:start;border:1.5px solid var(--noir);border-radius:6px;padding:2px 8px;color:var(--noir);font-family:var(--titre);font-weight:700;font-size:14px}
+.frise .ax{display:flex;flex-direction:column;align-items:center}.frise .ax b{width:10px;height:10px;background:var(--ink);margin-top:8px}.frise .ax i{flex:1;width:2px;background:var(--ink)}
+.frise .tx{padding:3px 0 14px;font-size:15px}
+.encadre{display:grid;grid-template-columns:36px minmax(0,1fr);gap:14px;padding:16px;color:var(--noir);border-color:var(--noir)}
+.encadre .sq{display:grid;place-items:center;width:36px;height:36px;border:2px solid var(--noir);border-radius:8px;font-weight:700;font-family:var(--titre)}
+.encadre h4{font-size:18px;margin-bottom:4px}.encadre p{margin:0}
+.refs{padding:18px}.refs ol{margin:8px 0 0;padding-left:20px;font-size:14px;color:var(--muted)}
+.next{display:flex;align-items:center;gap:14px;padding:14px;margin-top:16px}
+</style>
+
+<style>
+/* Séance */
+.ov{position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto;-webkit-overflow-scrolling:touch}
+.ov .in{max-width:1000px;margin:0 auto;padding:18px max(3vw,16px) 120px}
+.ov .hd{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ov .hd h2{font-size:20px;margin-right:auto}
+.timer{font-family:var(--titre);font-weight:700;font-size:20px;border:2px solid var(--ink);border-radius:10px;padding:4px 12px;background:var(--card)}
+.timer.urg{background:var(--corail);color:var(--noir);border-color:var(--noir)}
+.jal{display:flex;gap:4px;margin:16px 0}
+.jal i{flex:1;height:8px;border-radius:4px;background:var(--gris);border:1px solid var(--ink)}
+.jal i.ok{background:var(--vert)}.jal i.ko{background:var(--corail)}.jal i.cur{background:var(--jaune)}.jal i.rep{background:var(--bleu)}
+.qcard{padding:22px;margin-bottom:22px}
+.qcard .en{font-size:21px;font-weight:650;line-height:1.45;margin-top:12px;white-space:pre-line}
+.opts{display:grid;gap:14px}
+.opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;padding:14px;border:2px solid var(--ink);border-radius:12px;background:var(--card);box-shadow:4px 4px 0 var(--ink);cursor:pointer;font-size:17px;line-height:1.45;transition:transform .08s,box-shadow .08s}
+.opt:active{transform:translate(4px,4px);box-shadow:none}
+.opt .l{flex:none;display:grid;place-items:center;width:32px;height:32px;border:2px solid var(--noir);border-radius:7px;background:var(--jaune);color:var(--noir);font-family:var(--titre);font-weight:700}
+.opt.sel{background:var(--bleuC);color:var(--noir)}.opt.sel .l{background:var(--bleu)}
+.opt.bon{background:var(--vertC);color:var(--noir)}.opt.bon .l{background:var(--vert)}
+.opt.faux{background:var(--corailC);color:var(--noir)}.opt.faux .l{background:var(--corail)}
+.opt.neutre .l{background:var(--gris)}
+textarea{width:100%;min-height:110px;padding:14px;border:2px solid var(--ink);border-radius:12px;background:var(--card);color:var(--ink);font-family:inherit;font-size:16px;line-height:1.5}
+.corrige{padding:16px;margin-top:20px;display:grid;gap:8px}
+.foot{position:fixed;left:0;right:0;bottom:0;z-index:51;background:var(--bg);border-top:2px solid var(--ink);padding:12px max(3vw,16px) calc(12px + env(safe-area-inset-bottom))}
+.foot .in2{max-width:1000px;margin:0 auto;display:flex;gap:14px;align-items:center}
+.foot .in2 .btn{flex:1}
+.note{text-align:center;padding:28px}
+.note .big{font-family:var(--titre);font-weight:700;font-size:clamp(60px,10vw,88px);line-height:1}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.dlg{position:fixed;inset:0;z-index:80;background:#0008;display:grid;place-items:center;padding:16px}
+.dlg .box{max-width:460px;width:100%;padding:22px}
+</style>
+
+<div class="ov hide" id="seance" role="dialog" aria-modal="true" aria-label="Séance de questions"></div>
+<div class="dlg hide" id="dlg"><div class="box neo" id="dlgBox"></div></div>
+
+<script>
+{
+/* ---------- Référentiels ---------- */
+const THEMES={exercice:{l:"L’exercice de la profession",c:"Exercice",col:"var(--bleu)",ico:"§"},ethique:{l:"Éthique et déontologie",c:"Déontologie",col:"var(--vert)",ico:"⚖"},qualite:{l:"Contrôle de qualité",c:"Qualité",col:"var(--jaune)",ico:"✓"},responsabilites:{l:"Responsabilités du professionnel",c:"Responsabilités",col:"var(--corail)",ico:"!"}};
+const DOM={ec:{l:"Expertise comptable",a:"EC",col:"var(--bleu)"},cac:{l:"Commissariat aux comptes",a:"CAC",col:"var(--violet)"},commun:{l:"EC + CAC",a:"EC + CAC",col:"var(--cyan)"}};
+const PALETTE=["var(--jaune)","var(--bleu)","var(--vert)","var(--rose)","var(--violet)","var(--orange)","var(--cyan)"];
+const NIV=[{l:"Incontournable",col:"var(--corail)",p:5},{l:"Très fréquent",col:"var(--orange)",p:3.5},{l:"Fréquent",col:"var(--bleu)",p:2},{l:"Occasionnel",col:"var(--gris)",p:1}];
+const EXAMEN=new Date(2027,4,4), LANCEMENT=new Date(2026,10,23), JOUR=86400000;
+
+let D=null, etat=null, db=null, uid=null, route="accueil", param="";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const REF=/((?:art\.|articles?|Art\.)\s?(?:[LRDA]\.\s?)?\d[\d\-]*(?:\s?(?:bis|ter|quater|quinquies))?(?:\s?(?:,|à|et)\s?(?:[LRDA]\.\s?)?\d[\d\-]*(?:\s?(?:bis|ter|quater))?)*|\b[LRDA]\.\s?\d{3}-\d+(?:-\d+)?|NEP\s?\d{3,4}|NP\s?\d{4})/g;
+const refs=s=>esc(s).replace(REF,'<b class="ref">$1</b>');
+const titreSep=(l)=>{const i=l.indexOf(" : ");if(i<1||i>70)return [null,l];return [l.slice(0,i),l.slice(i+3)];};
+const cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
+const note20=t=>t.total?t.bonnes/t.total*20:0;
+const fmtNote=n=>n.toFixed(1).replace(".",",")+" / 20";
+const fmtDuree=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+const jm=d=>d.toLocaleDateString("fr-FR",{day:"numeric",month:"short"});
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+
+/* ---------- Progression : stockage local + base Claude ---------- */
+const CLE="deonto-etat-v1";
+const vide=()=>({v:1,q:{},lues:{},t:[],maj:0});
+function chargerLocal(){try{const s=localStorage.getItem(CLE);if(s){const e=JSON.parse(s);if(e&&e.v===1)return e}}catch(e){}return vide()}
+let tSync=null,ecriture=false,enAttente=false,dbPret=false,ref=null,autonome=false;
+function sauver(){etat.maj=Date.now();try{localStorage.setItem(CLE,JSON.stringify(etat))}catch(e){}clearTimeout(tSync);tSync=setTimeout(pousser,800)}
+async function pousser(){clearTimeout(tSync);if(!dbPret)return;if(ecriture){enAttente=true;return}ecriture=true;
+  try{await ref.set({json:JSON.stringify(etat),maj:etat.maj});syncMsg("✓ Progression sauvegardée","ok")}
+  catch(e){syncMsg("⚠ Échec de la sauvegarde ("+(e&&e.message||"erreur")+"), nouvel essai…","ko");setTimeout(pousser,5000)}
+  ecriture=false;if(enAttente){enAttente=false;pousser()}}
+function syncMsg(m,k){const el=$("#sync");el.textContent=m;el.dataset.k=k||""}
+function fusion(a,b){const r={v:1,q:{...a.q},lues:{...a.lues,...b.lues},t:[],maj:Math.max(a.maj||0,b.maj||0)};
+  for(const[id,s]of Object.entries(b.q||{})){const x=r.q[id];if(!x||(s[3]||0)>(x[3]||0))r.q[id]=s}
+  const vus=new Set();r.t=[...(a.t||[]),...(b.t||[])].filter(t=>{const k=t.d+"|"+t.intitule;if(vus.has(k))return false;vus.add(k);return true}).sort((x,y)=>x.d-y.d).slice(-400);return r}
+const attendre=ms=>new Promise(r=>setTimeout(r,ms));
+async function brancherDb(){syncMsg("Connexion à ton compte…");
+  try{for(let i=0;i<50&&!(window.claude&&window.claude.use);i++)await attendre(200);
+    const c=window.claude;if(!c||!c.use){autonome=true;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(x){}syncMsg("✓ Progression enregistrée sur cet appareil","ok");return}
+    const res=await Promise.race([Promise.all([c.use("db"),c.use("user")]),attendre(30000).then(()=>"to")]);
+    if(res==="to"||!res[0]||!res[1]){syncMsg("⚠ Non connectée à Claude : progression non sauvegardée","ko");return}
+    db=res[0];uid=await res[1].id();if(!uid){syncMsg("⚠ Compte introuvable : progression non sauvegardée","ko");return}
+    ref=db.collection("data/users/"+uid).doc("etat");
+    let snap=null;for(let k=0;k<3&&!snap;k++){try{snap=await ref.get()}catch(e){await attendre(2000)}}
+    if(!snap){syncMsg("⚠ Impossible de lire ta progression, recharge la page","ko");return}
+    if(snap.exists){const d=snap.data();try{const e=JSON.parse(d.json);if(e&&e.v===1)etat=fusion(e,etat)}catch(x){}}
+    dbPret=true;try{localStorage.setItem(CLE,JSON.stringify(etat))}catch(x){}
+    if(!S)rendre();await pousser();
+  }catch(e){syncMsg("⚠ Synchronisation indisponible ("+(e&&e.message||"erreur")+")","ko")}}
+addEventListener("pagehide",()=>{if(dbPret)pousser()});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&dbPret)pousser()});
+
+/* ---------- Questions et suivi ---------- */
+let TOUTES=[],PAR_ID={};
+const st=q=>etat.q[q.id]||[0,0,0,0,0]; // vues, réussites, série, dernière, prochaine
+const acquise=q=>st(q)[2]>=3, jamais=q=>st(q)[0]===0, aRevoir=q=>{const s=st(q);return s[0]>0&&s[2]<3&&s[1]<s[0]};
+function enregistrer(q,ok){const s=[...st(q)];s[0]++;s[3]=Date.now();if(ok){s[1]++;s[2]++}else s[2]=0;const j=[1,2,5,12][s[2]]??30;s[4]=Date.now()+j*JOUR;etat.q[q.id]=s}
+
+/* ---------- Priorités d’après les annales ---------- */
+let poidsFiche={},maxFiche=1,parCode={};
+function niveauSujet(s){const t=s.sessions/D.sessions.length;return t>=.6?0:t>=.35?1:t>=.15?2:3}
+function niveauFiche(n){const p=(poidsFiche[n]||0)/maxFiche;return p>=.6?0:p>=.35?1:p>=.12?2:3}
+const poids=q=>NIV[parCode[q.sujet]?niveauSujet(parCode[q.sujet]):niveauFiche(q.fiche)].p;
+function tirage(l,n){return l.map(q=>[q,Math.pow(Math.random()*0.9999+0.0001,1/poids(q))]).sort((a,b)=>b[1]-a[1]).slice(0,n).map(x=>x[0])}
+const fichesPrio=()=>[...Array(22)].map((_,i)=>i+1).sort((a,b)=>(poidsFiche[b]||0)-(poidsFiche[a]||0));
+function selection(n,theme){const base=theme?TOUTES.filter(q=>q.theme===theme):TOUTES,now=Date.now();
+  const dues=base.filter(q=>{const s=st(q);return s[4]&&s[4]<=now&&s[2]<3});
+  let t=tirage(dues,Math.floor(n/2));const pris=new Set(t.map(q=>q.id));
+  t=t.concat(tirage(base.filter(q=>!pris.has(q.id)&&!acquise(q)),n-t.length));t.forEach(q=>pris.add(q.id));
+  if(t.length<n)t=t.concat(tirage(base.filter(q=>!pris.has(q.id)),n-t.length));
+  return t.sort(()=>Math.random()-.5)}
+function selectionExamen(n){const m=n/2;let t=tirage(TOUTES.filter(q=>q.domaine!=="cac"),m).concat(tirage(TOUTES.filter(q=>q.domaine==="cac"),n-m));return t.sort(()=>Math.random()-.5)}
+
+/* ---------- Planning ---------- */
+let SEMAINES=[];
+function planifier(){const s=D.sessions,fin=s.slice(-3),cour=s.slice(0,-3),fp=fichesPrio(),rel=fp.slice(0,14);
+  let deb=new Date(LANCEMENT),n=1;SEMAINES=[];
+  while(deb<EXAMEN){const f=new Date(deb);f.setDate(f.getDate()+7);
+    const rest=Math.floor(Math.round((EXAMEN-deb)/JOUR)/7);let an=null,lot=[],relec=false,phase,obj=60;
+    if(rest===0){phase="Veille d’examen";lot=rel.slice(0,4);relec=true;obj=40}
+    else if(rest<=fin.length){an=fin[fin.length-rest];phase="Conditions réelles";obj=100}
+    else if(n<=cour.length){an=cour[n-1];if(n<=11){lot=fp.slice((n-1)*2,(n-1)*2+2);phase="Apprentissage"}else{const k=(n-12)*2;lot=rel.slice(k,k+2);relec=true;phase="Approfondissement"}}
+    else{phase="Consolidation";lot=rel.slice(0,4);relec=true;obj=100}
+    SEMAINES.push({n,deb:new Date(deb),fin:f,phase,an,lot,relec,obj});deb=f;n++}}
+const semaineEnCours=()=>{const d=new Date();return SEMAINES.find(s=>d>=s.deb&&d<s.fin)};
+const semaineAffichee=()=>semaineEnCours()||(new Date()<LANCEMENT?SEMAINES[0]:SEMAINES[SEMAINES.length-1]);
+const jours=()=>Math.max(0,Math.round((EXAMEN-today())/JOUR));
+const intituleAnnale=s=>"Annale "+s.libelle;
+const resultatAnnale=s=>etat.t.filter(t=>t.mode==="annale"&&t.intitule===intituleAnnale(s)).sort((a,b)=>b.d-a.d)[0];
+const qAnnale=s=>D.annales.filter(q=>q.session===s.id).sort((a,b)=>a.numero-b.numero);
+const qFaites=sem=>etat.t.filter(t=>t.d>=+sem.deb&&t.d<+sem.fin).reduce((a,t)=>a+t.total,0);
+const semaineDe=s=>SEMAINES.find(w=>w.an&&w.an.id===s.id);
+
+/* ---------- Petits composants ---------- */
+const tag=(t,col)=>`<span class="tag" style="background:${col}">${esc(t)}</span>`;
+const tagDom=d=>tag(DOM[d].a,DOM[d].col);
+const barre=(v,col,h)=>`<div class="bar" style="${h?'height:'+h+'px':''}"><i style="width:${Math.max(0,Math.min(1,v))*100}%;background:${col}"></i></div>`;
+function anneau(v){const r=58,c=2*Math.PI*r;return `<svg class="ring" viewBox="0 0 150 150" role="img" aria-label="${Math.round(v*100)} % acquis"><circle cx="75" cy="75" r="72" fill="#fff" stroke="#111" stroke-width="3"/><circle cx="75" cy="75" r="${r}" fill="none" stroke="#FFD84D" stroke-width="16" stroke-dasharray="${c*v} ${c}" transform="rotate(-90 75 75)"/><circle cx="75" cy="75" r="49" fill="none" stroke="#111" stroke-width="2.5"/><text x="75" y="76" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="28" fill="#111">${Math.round(v*100)} %</text><text x="75" y="98" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-size="13" fill="#111">acquis</text></svg>`}
+function carteSemaine(w,enCours){
+  const L=[],fin=new Date(w.fin);fin.setDate(fin.getDate()-1);
+  if(w.an){const r=resultatAnnale(w.an);L.push(ligne(!!r,`<a href="#annale-${w.an.id}">Annale ${esc(w.an.libelle.toLowerCase())}</a>`,r?fmtNote(note20(r)):""))}
+  w.lot.forEach(n=>{const f=D.fiches[n-1];L.push(ligne(!!etat.lues[n],`<a href="#fiche-${n}">${w.relec?"Relire":"Lire"} la fiche ${n}</a> · ${esc(f.titre)}`))});
+  const fa=qFaites(w);L.push(ligne(fa>=w.obj,`${w.obj} questions d’entraînement`,Math.min(fa,w.obj)+"/"+w.obj));
+  return `<div class="neo semaine" style="${enCours?'background:var(--jauneC);color:var(--noir);border-color:var(--noir)':''}"><div class="hd"><h3 class="t" style="font-size:19px">Semaine ${w.n}</h3><span class="small">${jm(w.deb)} – ${jm(fin)}</span><span style="margin-left:auto">${tag(w.phase,enCours?"var(--jaune)":"var(--bleuC)")}</span></div>${L.join("")}</div>`}
+const ligne=(ok,html,d)=>`<div class="ligne ${ok?'ok':''}"><span class="ck">${ok?"✓":""}</span><span>${html}</span>${d?`<span class="d">${esc(d)}</span>`:""}</div>`;
+
+/* ---------- Vue : Aujourd’hui ---------- */
+function vueAccueil(){
+  const acq=TOUTES.filter(acquise).length,prog=TOUTES.length?acq/TOUTES.length:0;
+  const faites=D.sessions.filter(resultatAnnale).length,lues=Object.keys(etat.lues).length,erreurs=TOUTES.filter(aRevoir);
+  const w=semaineAffichee(),enCours=!!semaineEnCours();
+  const themes=Object.keys(THEMES).map(k=>{const qs=TOUTES.filter(q=>q.theme===k),a=qs.filter(acquise).length,T=THEMES[k];
+    return `<button class="card-btn" data-go="theme:${k}"><div class="neo theme-card"><span class="ico" style="background:${T.col};width:38px;height:38px;font-size:17px">${T.ico}</span><h3>${T.l}</h3><span style="margin-top:auto"></span>${barre(qs.length?a/qs.length:0,T.col)}<span class="small">${a}/${qs.length} acquises</span></div></button>`}).join("");
+  const hist=etat.t.slice(-5).reverse().map(t=>`<div class="row"><div><strong>${esc(t.intitule)}</strong><div class="small">${new Date(t.d).toLocaleString("fr-FR",{dateStyle:"medium",timeStyle:"short"})}</div></div><strong style="color:${note20(t)>=10?'var(--vert)':'var(--corail)'}">${fmtNote(note20(t))}</strong></div>`).join("");
+  return `
+  <section class="neo hero"><div><span class="pill">DEC · Épreuve 1 · Déontologie</span>
+    <div class="j">J-${jours()}<small>avant l’épreuve<br>du 4 mai 2027</small></div>
+    <div class="chips"><div class="chip" style="background:var(--jaune)"><b>${faites}/${D.sessions.length}</b><span>annales</span></div><div class="chip" style="background:var(--vert)"><b>${acq}</b><span>questions acquises</span></div><div class="chip" style="background:var(--rose)"><b>${lues}/22</b><span>fiches lues</span></div></div></div>
+    ${anneau(prog)}</section>
+  <div class="grid sec" style="--min:250px">
+    ${action("prio","Séance prioritaire","20 questions, sujets fréquents d’abord","▶","var(--corail)")}
+    ${action("examen","Examen blanc","20 questions · 60 min · 10 EC + 10 CAC","⏱","var(--bleu)")}
+    ${action("erreurs","Mes erreurs",erreurs.length?erreurs.length+" à retravailler":"Rien à retravailler","↺","var(--orange)",!erreurs.length)}
+  </div>
+  <div class="grid sec" style="--min:440px;align-items:start">
+    <div><h2 class="t" style="font-size:26px;margin-bottom:14px">${enCours?"Cette semaine":"Première semaine du programme"} <span class="small" style="font-family:inherit">${w.n}/${SEMAINES.length}</span></h2>${carteSemaine(w,enCours)}
+      ${w.an&&!resultatAnnale(w.an)?`<button class="btn large" style="margin-top:16px" data-go="annale:${w.an.id}">Faire l’annale ${esc(w.an.libelle.toLowerCase())}</button>`:""}</div>
+    <div><h2 class="t" style="font-size:26px;margin-bottom:14px">Ce qui tombe le plus</h2><div class="neo hot">${D.sujets.slice(0,6).map(s=>`<div class="r"><div>${esc(s.libelle)}<span>${s.sessions}/${D.sessions.length} sessions</span></div>${barre(s.sessions/D.sessions.length,NIV[niveauSujet(s)].col)}</div>`).join("")}</div></div>
+  </div>
+  <section class="sec"><h2>Réviser par thème</h2><div class="grid" style="--min:220px">${themes}</div></section>
+  ${hist?`<section class="sec"><h2>Dernières séances</h2><div class="neo hist">${hist}</div></section>`:""}`}
+const action=(id,t,d,i,col,off)=>`<button class="card-btn" data-go="${id}" ${off?'disabled style="opacity:.5;pointer-events:none"':''}><div class="neo action"><span class="ico" style="background:${col}">${i}</span><div><h3>${t}</h3><p class="muted">${esc(d)}</p></div></div></button>`;
+
+/* ---------- Vue : Annales ---------- */
+let ongletAnnales="liste";
+function vueAnnales(){
+  const faites=D.sessions.map(resultatAnnale).filter(Boolean),moy=faites.length?faites.reduce((a,t)=>a+note20(t),0)/faites.length:null;
+  let corps="";
+  if(ongletAnnales==="liste")corps=`<div class="grid" style="--min:210px">${[...D.sessions].reverse().map(s=>{const r=resultatAnnale(s),w=semaineDe(s);
+    return `<a class="card-btn" href="#annale-${s.id}"><div class="neo tuile" style="${r?'background:var(--vertC);color:var(--noir);border-color:var(--noir)':''}"><div style="display:flex;justify-content:space-between;align-items:center"><strong class="muted" style="${r?'color:var(--noir)':''}">${s.mois}</strong>${r?tag(fmtNote(note20(r)),note20(r)>=10?"var(--vert)":"var(--corail)"):""}</div><span class="an">${s.annee}</span><span class="small" style="${r?'color:var(--noir)':''}">${esc(s.format)}</span><span style="margin-top:auto;font-size:13px;font-weight:700">${r?"✓ Faite":w?"Semaine "+w.n+" · "+jm(w.deb):""}</span></div></a>`}).join("")}</div>`;
+  else if(ongletAnnales==="planning")corps=`<p class="muted">Du 23 novembre 2026 au 4 mai 2027 : une annale par semaine, les fiches les plus tombées d’abord, et les trois sessions les plus récentes gardées pour avril, en conditions réelles.</p><div class="grid" style="--min:420px">${SEMAINES.map(w=>carteSemaine(w,semaineEnCours()===w)).join("")}</div>`;
+  else corps=vueSujets();
+  return `<h1 style="font-size:clamp(32px,4vw,46px);margin-bottom:18px">Annales</h1>
+  <div class="grid" style="--min:180px"><div class="neo ind fill" style="background:var(--bleu)"><b>${faites.length}/${D.sessions.length}</b><span>annales faites</span></div><div class="neo ind fill" style="background:var(--vert)"><b>${moy==null?"–":moy.toFixed(1).replace(".",",")}</b><span>moyenne / 20</span></div><div class="neo ind fill" style="background:var(--corail)"><b>J-${jours()}</b><span>avant le 4 mai</span></div></div>
+  <div class="seg" role="group" aria-label="Vue">${[["liste","Les 21 sessions"],["planning","Planning"],["sujets","Sujets récurrents"]].map(([k,l])=>`<button data-onglet="${k}" aria-pressed="${ongletAnnales===k}">${l}</button>`).join("")}</div>${corps}`}
+let filtreSujets="";
+function vueSujets(){const l=D.sujets.filter(s=>!filtreSujets||s.domaine===filtreSujets),N=D.sessions.length;
+  return `<p class="muted">${D.annales.length} questions tombées sur ${N} sessions (mai 2016 à novembre 2026), classées par sujet. Les séances et les examens blancs tirent les sujets fréquents en priorité.</p>
+  <div class="seg" style="margin-top:6px">${[["","Tout"],["ec","Expertise comptable"],["cac","Commissariat"]].map(([k,t])=>`<button data-fsuj="${k}" aria-pressed="${filtreSujets===k}">${t}</button>`).join("")}</div>
+  <div class="neo chart"><h3 class="t" style="font-size:18px;margin-bottom:6px">Nombre de sessions où le sujet est tombé</h3>${l.slice(0,12).map(s=>`<div class="cr"><span>${esc(s.libelle)}</span>${barre(s.sessions/N,NIV[niveauSujet(s)].col,16)}<strong>${s.sessions}</strong></div>`).join("")}</div>
+  <div class="neo" style="margin-top:22px">${l.map((s,i)=>`<a class="rk" href="#fiche-${s.fiche}"><span class="n">${i+1}</span><span><strong>${esc(s.libelle)}</strong><span class="small" style="display:block">${s.sessions} session${s.sessions>1?"s":""} sur ${N} · ${s.questions} question${s.questions>1?"s":""} · fiche ${s.fiche}</span></span>${tag(NIV[niveauSujet(s)].l,NIV[niveauSujet(s)].col)}</a>`).join("")}</div>`}
+function ligneQuestion(q,ouvert){const ses=D.sessions.find(s=>s.id===q.session);
+  const corr=q.type==="qcm"?q.propositions.map((p,i)=>`<div class="prop ${i===q.bonne?'bon':''}"><span class="l">${"ABCDE"[i]}</span><span>${esc(p)}</span></div>`).join(""):`<div class="attendue">${esc(q.reponseAttendue??q.attendue)}</div>`;
+  return `<details class="neo qrow" ${ouvert?"open":""}><summary><div class="meta">${tag((ses?ses.libelle:q.session)+" · Q"+q.numero,"var(--jaune)")}${tagDom(q.domaine)}${tag(q.type==="qcm"?"QCM":"Question ouverte","#fff")}${parCode[q.sujet]?`<span class="small">${esc(parCode[q.sujet].libelle)}</span>`:""}</div><div class="en">${esc(q.enonce)}</div></summary>
+  <div class="corr">${corr}<div>${refs(q.explication)}</div>${q.reference?`<div class="small">📖 ${esc(q.reference)}</div>`:""}${q.verifier?`<div class="verif">Réponse à vérifier : point incertain ou réglementation modifiée.</div>`:""}</div></details>`}
+function vueAnnale(id){const s=D.sessions.find(x=>x.id===id);if(!s)return vueAnnales();const qs=qAnnale(s),w=semaineDe(s);
+  const essais=etat.t.filter(t=>t.mode==="annale"&&t.intitule===intituleAnnale(s)).reverse();
+  const cpt={};qs.forEach(q=>cpt[q.sujet]=(cpt[q.sujet]||0)+1);
+  const suj=Object.entries(cpt).sort((a,b)=>b[1]-a[1]).map(([c,n])=>parCode[c]?tag(parCode[c].libelle+(n>1?" ×"+n:""),NIV[niveauSujet(parCode[c])].col):"").join(" ");
+  return `<a href="#annales" class="small">← Toutes les annales</a>
+  <div class="neo fhead" style="background:var(--bleu);margin-top:12px;grid-template-columns:1fr"><div><h1>Session de ${esc(s.libelle.toLowerCase())}</h1><p>${esc(s.format)} · 1 heure</p>${w?`<p style="margin-top:8px">Prévue semaine ${w.n}, à partir du ${jm(w.deb)}</p>`:""}</div></div>
+  <div class="grid sec" style="--min:300px"><button class="btn" data-go="annale:${s.id}">⏱ Faire l’annale en conditions réelles</button><button class="btn blanc" data-go="annaleLibre:${s.id}">S’entraîner sans chrono, avec correction</button></div>
+  ${essais.length?`<section class="sec"><h2>Mes passages</h2><div class="neo hist">${essais.map(t=>`<div class="row"><span class="small">${new Date(t.d).toLocaleString("fr-FR",{dateStyle:"medium",timeStyle:"short"})}</span><strong>${fmtNote(note20(t))}</strong></div>`).join("")}</div></section>`:""}
+  <section class="sec"><h2>Sujets abordés</h2><div style="display:flex;gap:8px;flex-wrap:wrap">${suj}</div></section>
+  <section class="sec"><h2>Corrigé commenté</h2><p class="muted">Fais d’abord l’annale en temps limité, puis ouvre les questions une à une.</p>${qs.map(q=>ligneQuestion(q)).join("")}</section>`}
+
+/* ---------- Vue : Fiches ---------- */
+let filtreDom="",recherche="";
+function vueFiches(){const r=recherche.trim().toLowerCase();
+  const l=D.fiches.filter(f=>(!filtreDom||f.domaine===filtreDom||f.domaine==="commun")&&(!r||(f.titre+" "+f.resume+" "+f.corps.join(" ")).toLowerCase().includes(r)));
+  const part=(t,fs)=>fs.length?`<section class="sec"><h2>${t}</h2><div class="grid" style="--min:320px">${fs.map(carteFiche).join("")}</div></section>`:"";
+  return `<h1 style="font-size:clamp(32px,4vw,46px);margin-bottom:18px">Fiches</h1>
+  <div class="search"><input id="rech" type="search" placeholder="Rechercher une notion, un article…" value="${esc(recherche)}" aria-label="Rechercher dans les fiches">
+  <div class="seg" style="margin:0">${[["","Toutes"],["ec","Expertise comptable"],["cac","Commissariat"]].map(([k,t])=>`<button data-fdom="${k}" aria-pressed="${filtreDom===k}">${t}</button>`).join("")}</div></div>
+  <div id="listeFiches">${part("Expertise comptable",l.filter(f=>f.domaine!=="cac"))}${part("Commissariat aux comptes",l.filter(f=>f.domaine==="cac"))}${l.length?"":'<p class="muted">Aucune fiche ne correspond.</p>'}</div>`}
+function carteFiche(f){const T=THEMES[f.theme],nv=NIV[niveauFiche(f.n)],nb=poidsFiche[f.n]||0;
+  return `<a class="card-btn" href="#fiche-${f.n}" style="height:100%"><div class="neo fcard"><div style="display:flex;align-items:center;gap:10px"><span class="num" style="background:${T.col}">${String(f.n).padStart(2,"0")}</span><span style="margin-left:auto">${etat.lues[f.n]?"✓ ":""}</span>${tag(nv.l,nv.col)}</div><h3>${esc(f.titre)}</h3><p>${esc(f.resume)}</p><span style="margin-top:auto;font-weight:700;font-size:14.5px">${nb?`📄 ${nb} question${nb>1?"s":""} tombée${nb>1?"s":""} aux annales`:""}</span><div style="display:flex;gap:6px;flex-wrap:wrap">${tag(T.c,T.col)}${tagDom(f.domaine)}</div></div></a>`}
+function sections(f){return f.corps.map((p,i)=>{let L=p.split("\n");const [t,r]=titreSep(L[0]);L[0]=t?cap(r):L[0];
+  let h="",ul=[];const flush=()=>{if(ul.length){h+=`<ul>${ul.map(x=>`<li>${refs(x)}</li>`).join("")}</ul>`;ul=[]}};
+  L.forEach(l=>{l=l.trim();if(l.startsWith("•"))ul.push(l.slice(1).trim());else{flush();if(l)h+=`<p>${refs(l)}</p>`}});flush();
+  return {i,t,h}})}
+function visuel(v,col){const V=s=>esc(s);
+  const cadre=(ico,c)=>`<div class="neo vis"><div class="vh"><span class="sq" style="background:${col}">${ico}</span><h4>${V(v.titre)}</h4></div>${c}</div>`;
+  switch(v.type){
+    case "chiffres":return `<div><div class="vh" style="display:flex;gap:8px;align-items:center;margin-bottom:12px"><h4 class="t" style="font-size:19px"># ${V(v.titre)}</h4></div><div class="tiles">${v.items.map((it,i)=>`<div style="background:${PALETTE[i%PALETTE.length]}"><b>${V(it[0])}</b><span>${V(it[1])}</span></div>`).join("")}</div></div>`;
+    case "etapes":return cadre("→",`<div class="steps">${v.items.map((it,i)=>`<div class="step"><div class="k"><b style="background:${col}">${i+1}</b>${i<v.items.length-1?"<i></i>":""}</div><div class="tx"><strong>${V(it[0])}</strong><span class="muted">${V(it[1])}</span></div></div>`).join("")}</div>`);
+    case "hierarchie":return cadre("▦",`<div class="hier">${v.items.map((it,i)=>`<div class="h" style="background:${col};margin-left:${i*22}px"><strong>${V(it[0])}</strong>${it[1]?`<span>${V(it[1])}</span>`:""}</div>${i<v.items.length-1?`<div class="ar" style="margin-left:${i*22}px">↓</div>`:""}`).join("")}</div>`);
+    case "comparaison":return cadre("▤",`<div class="scroll" style="overflow-x:auto"><table class="tbl"><thead><tr>${v.colonnes.map(c=>`<th style="background:${col}">${V(c)}</th>`).join("")}</tr></thead><tbody>${v.lignes.map(l=>`<tr>${l.map(c=>`<td>${V(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`);
+    case "frise":return cadre("◷",`<div class="frise">${v.items.map((it,i)=>`<div class="j"><span class="dt" style="background:${col}">${V(it[0])}</span><span class="ax"><b></b>${i<v.items.length-1?"<i></i>":""}</span><span class="tx">${V(it[1])}</span></div>`).join("")}</div>`);
+    case "attention":return `<div class="neo encadre" style="background:var(--corailC)"><span class="sq" style="background:var(--corail)">!</span><div><h4>${V(v.titre)}</h4><p>${refs(v.texte)}</p></div></div>`;
+    case "mnemo":return `<div class="neo encadre" style="background:var(--violetC)"><span class="sq" style="background:var(--violet)">💡</span><div><h4>${V(v.titre)}</h4><p>${refs(v.texte)}</p></div></div>`;
+  }return ""}
+function vueFiche(n){const f=D.fiches[n-1];if(!f)return vueFiches();const T=THEMES[f.theme],col=T.col,vis=D.visuels[n]||[],nv=NIV[niveauFiche(n)];
+  const qa=D.annales.filter(q=>q.fiche===n).sort((a,b)=>a.session===b.session?a.numero-b.numero:(a.session<b.session?1:-1));
+  const qb=D.banque.filter(q=>q.fiche===n),ns=new Set(qa.map(q=>q.session)).size;
+  const cours=sections(f).map(s=>`<section class="neo sect" style="--c:${col}">${s.t?`<h3><span class="sq" style="background:${col}">${s.i+1}</span>${esc(s.t)}</h3>`:""}${s.h}</section>${vis.filter(v=>v.apres===s.i).map(v=>visuel(v,col)).join("")}`).join("");
+  const retenir=`<div class="neo retenir"><h3>⚡ À retenir</h3><ul>${f.pointsCles.map((p,i)=>{const [t,r]=titreSep(p);return `<li><i>${i+1}</i><span>${t?`<b>${esc(t)} :</b> ${refs(r)}`:refs(p)}</span></li>`}).join("")}</ul></div>`;
+  const avant=vis.filter(v=>v.apres<0).map(v=>visuel(v,col)).join("");
+  const refsH=`<div class="neo refs"><h3 class="t" style="font-size:18px">Textes de référence</h3><ol>${f.references.map(r=>`<li>${esc(r)}</li>`).join("")}</ol></div>`;
+  const suiv=D.fiches[n];
+  return `<a href="#fiches" class="small">← Toutes les fiches</a>
+  <header class="neo fhead" style="background:${col};margin-top:12px"><div class="bx"><div><small>FICHE</small><span>${String(n).padStart(2,"0")}</span></div></div>
+  <div><div style="display:flex;gap:8px;flex-wrap:wrap">${tag(T.l,"#fff")}${tagDom(f.domaine)}${tag("Annales : "+nv.l.toLowerCase(),nv.col)}</div><h1>${esc(f.titre)}</h1><p>${esc(f.resume)}</p></div></header>
+  <div class="cols"><div class="stack">${cours}</div><aside class="side"><div class="stack">${retenir}${avant}${refsH}</div></aside></div>
+  ${qa.length?`<section class="sec"><h2>📄 Tombé aux annales</h2><p class="muted">${qa.length} question${qa.length>1?"s":""} dans ${ns} session${ns>1?"s":""} sur ${D.sessions.length}.</p>
+    <div class="grid" style="--min:280px;margin:16px 0 22px"><button class="btn" style="background:var(--rose)" data-go="ficheAnnales:${n}">S’entraîner sur ces ${qa.length} questions</button>${qb.length?`<button class="btn" style="background:var(--cyan)" data-go="ficheBanque:${n}">${qb.length} questions d’entraînement</button>`:""}</div>
+    ${qa.map(q=>ligneQuestion(q)).join("")}</section>`:""}
+  <div class="grid sec" style="--min:280px"><button class="btn large" style="background:${etat.lues[n]?'var(--vert)':'var(--jaune)'}" data-lue="${n}">${etat.lues[n]?"Fiche lue ✓":"Marquer comme lue"}</button>
+  ${suiv?`<a class="card-btn" href="#fiche-${suiv.n}"><div class="neo next"><span class="num" style="background:${THEMES[suiv.theme].col}">${String(suiv.n).padStart(2,"0")}</span><span><span class="small">Fiche suivante</span><strong style="display:block">${esc(suiv.titre)}</strong></span><span style="margin-left:auto;font-size:22px">→</span></div></a>`:""}</div>
+  <p class="small" style="margin-top:22px">Pour imprimer une fiche, utilise l’impression de Safari (Partager → Imprimer).</p>`}
+
+/* ---------- Vue : Progression ---------- */
+function vueProgression(){const vues=TOUTES.filter(q=>!jamais(q)),tot=vues.reduce((a,q)=>a+st(q)[0],0),ok=vues.reduce((a,q)=>a+st(q)[1],0);
+  const ligneP=(t,qs,col)=>{const a=qs.filter(acquise).length;return `<div style="padding:10px 0;border-top:1px solid var(--line)"><div style="display:flex;justify-content:space-between;gap:10px;margin-bottom:6px"><strong>${t}</strong><span><strong>${a}</strong> <span class="small">/ ${qs.length}</span></span></div>${barre(qs.length?a/qs.length:0,col)}</div>`};
+  const faibles=vues.filter(q=>st(q)[0]>=2&&st(q)[1]/st(q)[0]<.5).sort((a,b)=>st(a)[1]/st(a)[0]-st(b)[1]/st(b)[0]).slice(0,10);
+  const ex=etat.t.filter(t=>t.mode==="examen"||t.mode==="annale").reverse().slice(0,12);
+  return `<h1 style="font-size:clamp(32px,4vw,46px);margin-bottom:18px">Progression</h1>
+  <div class="grid" style="--min:200px">${[[TOUTES.filter(acquise).length,"questions acquises","var(--vert)"],[vues.length,"questions vues","var(--bleu)"],[(tot?Math.round(ok/tot*100):0)+" %","de bonnes réponses","var(--orange)"],[Object.keys(etat.lues).length+"/22","fiches lues","var(--corail)"]].map(([v,l,c])=>`<div class="neo ind fill" style="background:${c}"><b>${v}</b><span>${l}</span></div>`).join("")}</div>
+  <div class="grid sec" style="--min:440px;align-items:start"><div class="neo" style="padding:18px"><h3 class="t" style="font-size:22px;margin-bottom:6px">Par thème</h3>${Object.entries(THEMES).map(([k,T])=>ligneP(T.l,TOUTES.filter(q=>q.theme===k),T.col)).join("")}</div>
+  <div class="neo" style="padding:18px"><h3 class="t" style="font-size:22px;margin-bottom:6px">Expertise comptable et commissariat</h3>${Object.entries(DOM).map(([k,d])=>ligneP(d.l,TOUTES.filter(q=>q.domaine===k),d.col)).join("")}</div></div>
+  ${ex.length?`<section class="sec"><h2>Examens blancs et annales</h2><div class="neo hist">${ex.map(t=>`<div class="row"><div><strong>${esc(t.intitule)}</strong><div class="small">${new Date(t.d).toLocaleString("fr-FR",{dateStyle:"medium",timeStyle:"short"})} · ${t.bonnes}/${t.total} · ${fmtDuree(t.sec)}</div></div><strong style="color:${note20(t)>=10?'var(--vert)':'var(--corail)'}">${fmtNote(note20(t))}</strong></div>`).join("")}</div></section>`:""}
+  ${faibles.length?`<section class="sec"><h2>Les plus ratées</h2><div class="neo hist">${faibles.map(q=>`<div class="row"><span>${esc(q.enonce.split("\n")[0])}</span><span class="tag" style="background:var(--corail)">${st(q)[1]} sur ${st(q)[0]}</span></div>`).join("")}</div></section>`:""}
+  <section class="sec"><h2>Sauvegarde</h2><div class="neo" style="padding:18px"><p class="muted" style="margin-top:0">Ta progression est enregistrée automatiquement. Par sécurité, tu peux aussi en copier une sauvegarde, puis la recoller pour la restaurer sur un autre appareil.</p>
+  <div class="grid" style="--min:220px"><button class="btn blanc" id="copier">Copier ma sauvegarde</button><button class="btn blanc" id="restaurer">Restaurer une sauvegarde</button></div><p class="small" id="msgSauv"></p></div></section>`}
+
+/* ---------- Séance ---------- */
+let S=null;
+function lancer(mode,intitule,qs,minutes){if(!qs.length)return;S={mode,intitule,qs,minutes,i:0,choix:null,vu:false,res:[],rep:{},deb:Date.now(),fini:false,texte:""};
+  $("#seance").classList.remove("hide");document.body.style.overflow="hidden";rendreSeance();if(minutes)tick()}
+const examen=()=>S&&(S.mode==="examen"||S.mode==="annale");
+function tick(){if(!S||S.fini)return;const r=S.minutes*60-Math.floor((Date.now()-S.deb)/1000);const el=$("#timer");if(el){el.textContent=fmtDuree(Math.max(0,r));el.classList.toggle("urg",r<300)}if(r<=0){terminer();return}setTimeout(tick,1000)}
+function rendreSeance(){const q=S.qs[S.i],ex=examen();
+  let jal=S.qs.map((_,k)=>{let c="";if(k<S.res.length)c=ex?"rep":(S.res[k]?"ok":"ko");if(k===S.i)c="cur";return `<i class="${c}"></i>`}).join("");
+  let corps="";
+  if(q.type==="qcm"){corps=`<div class="opts">${q.propositions.map((p,k)=>{let c="";if(S.choix!=null){if(ex)c=k===S.choix?"sel":"";else c=k===q.bonne?"bon":k===S.choix?"faux":"neutre"}return `<button class="opt ${c}" data-opt="${k}"><span class="l">${"ABCDE"[k]}</span><span>${esc(p)}</span></button>`}).join("")}</div>`}
+  else{corps=`<label class="sr" for="rep">Ta réponse</label><textarea id="rep" placeholder="Écris ta réponse…" ${S.vu?"readonly":""}>${esc(S.texte)}</textarea>`;
+    if(S.vu)corps+=`<div class="neo corrige" style="background:var(--jauneC);color:var(--noir);border-color:var(--noir)"><h4 class="t" style="font-size:18px">Réponse attendue</h4><div style="white-space:pre-line;font-weight:600">${esc(q.reponseAttendue??q.attendue)}</div></div>`}
+  const montrerCorr=!ex&&((q.type==="qcm"&&S.choix!=null)||(q.type==="qrc"&&S.vu));
+  if(montrerCorr)corps+=`<div class="neo corrige"><h4 class="t" style="font-size:18px">Correction</h4><div>${refs(q.explication)}</div>${q.reference?`<div class="small">📖 ${esc(q.reference)}</div>`:""}${q.verifier?`<div class="verif">Réponse à vérifier : point incertain ou réglementation modifiée.</div>`:""}</div>`;
+  const ses=q.session?D.sessions.find(s=>s.id===q.session):null,T=THEMES[q.theme];
+  $("#seance").innerHTML=`<div class="in"><div class="hd"><button class="btn blanc" id="quitter" style="min-height:44px;padding:8px 14px">✕</button><h2>${esc(S.intitule)}</h2>${S.minutes?`<span class="timer" id="timer"></span>`:""}</div>
+  <div class="jal">${jal}</div><p class="small" style="margin:0 0 12px">Question ${S.i+1} sur ${S.qs.length}</p>
+  <div class="neo qcard"><div style="display:flex;gap:6px;flex-wrap:wrap">${tagDom(q.domaine)}${tag(T.c,T.col)}${ses?tag(ses.libelle+" · Q"+q.numero,"var(--jaune)"):""}${tag(q.type==="qcm"?"QCM":"Réponse courte","#fff")}</div><div class="en">${esc(q.enonce)}</div></div>${corps}</div>`;
+  let pied="";
+  if(q.type==="qrc"&&!S.vu)pied=`<button class="btn blanc" id="voir">Voir la réponse</button>`;
+  else if(q.type==="qrc"&&S.vu&&S.rep[S.i]==null)pied=`<button class="btn" style="background:var(--corail)" data-auto="0">Je ne savais pas</button><button class="btn" style="background:var(--vert)" data-auto="1">Je savais</button>`;
+  else if(q.type==="qcm"&&S.choix==null)pied=`<span class="small" style="flex:1;text-align:center">Choisis une réponse</span>`;
+  else pied=`<button class="btn" id="suivant">${S.i<S.qs.length-1?"Question suivante →":"Voir mon résultat"}</button>`;
+  $("#seance").insertAdjacentHTML("beforeend",`<div class="foot"><div class="in2">${pied}</div></div>`);
+  if(S.minutes)tickOnce();
+  $("#seance").scrollTop=0}
+function tickOnce(){const r=S.minutes*60-Math.floor((Date.now()-S.deb)/1000),el=$("#timer");if(el){el.textContent=fmtDuree(Math.max(0,r));el.classList.toggle("urg",r<300)}}
+function repondre(ok){const q=S.qs[S.i];S.rep[S.i]=ok;S.res[S.i]=ok;enregistrer(q,ok)}
+function suivant(){if(S.i<S.qs.length-1){S.i++;S.choix=null;S.vu=false;S.texte="";rendreSeance()}else terminer()}
+function terminer(){if(S.fini)return;S.fini=true;const sec=Math.floor((Date.now()-S.deb)/1000);
+  S.qs.forEach((q,k)=>{if(S.res[k]==null){S.res[k]=false;enregistrer(q,false)}});
+  const bonnes=S.res.filter(Boolean).length,t={d:Date.now(),mode:S.mode,intitule:S.intitule,bonnes,total:S.qs.length,sec};
+  etat.t.push(t);if(etat.t.length>400)etat.t=etat.t.slice(-400);sauver();
+  const pct=bonnes/S.qs.length*100,appr=pct>=85?"Excellent. Ce thème est solide.":pct>=70?"Bon niveau. Quelques points à consolider.":pct>=50?"Des bases, mais il reste du travail.":"À retravailler sérieusement.";
+  const rat=S.qs.filter((q,k)=>!S.res[k]);
+  $("#seance").innerHTML=`<div class="in"><div class="neo note" style="margin-top:20px"><p class="muted" style="margin:0 0 8px">${esc(S.intitule)}</p><div class="big" style="color:${pct>=50?'var(--vert)':'var(--corail)'}">${fmtNote(note20(t)).replace(" / 20","")}<span style="font-size:30px;color:var(--muted)"> / 20</span></div><h3 class="t" style="font-size:22px;margin:12px 0 6px">${appr}</h3><p class="muted" style="margin:0">${bonnes} bonnes réponses sur ${t.total} · ${fmtDuree(sec)}</p></div>
+  ${rat.length?`<section class="sec"><h2>À revoir (${rat.length})</h2>${rat.map(q=>q.session?ligneQuestion(q,false):ligneBanque(q)).join("")}</section>`:""}</div>
+  <div class="foot"><div class="in2"><button class="btn" id="fermer">Terminer</button></div></div>`;
+  $("#seance").scrollTop=0}
+function ligneBanque(q){const corr=q.type==="qcm"?q.propositions.map((p,i)=>`<div class="prop ${i===q.bonne?'bon':''}"><span class="l">${"ABCDE"[i]}</span><span>${esc(p)}</span></div>`).join(""):`<div class="attendue">${esc(q.attendue)}</div>`;
+  return `<details class="neo qrow"><summary><div class="meta">${tagDom(q.domaine)}${tag("Fiche "+q.fiche,THEMES[q.theme].col)}</div><div class="en">${esc(q.enonce)}</div></summary><div class="corr">${corr}<div>${refs(q.explication)}</div>${q.reference?`<div class="small">📖 ${esc(q.reference)}</div>`:""}</div></details>`}
+function fermerSeance(){S=null;$("#seance").classList.add("hide");$("#seance").innerHTML="";document.body.style.overflow="";rendre()}
+function confirmer(msg,oui){$("#dlgBox").innerHTML=`<p style="margin-top:0;font-size:17px">${esc(msg)}</p><div class="grid" style="--min:140px"><button class="btn blanc" id="dNon">Continuer</button><button class="btn" style="background:var(--corail)" id="dOui">Quitter</button></div>`;$("#dlg").classList.remove("hide");
+  $("#dNon").onclick=()=>$("#dlg").classList.add("hide");$("#dOui").onclick=()=>{$("#dlg").classList.add("hide");oui()}}
+
+/* ---------- Événements ---------- */
+$("#seance").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!S)return;const q=S.qs[S.i];
+  if(b.id==="quitter"){S.res.length?confirmer("Quitter la séance ? Les réponses déjà données restent enregistrées.",()=>{sauver();fermerSeance()}):fermerSeance();return}
+  if(b.id==="fermer"){fermerSeance();return}
+  if(b.dataset.opt!=null&&q.type==="qcm"){const k=+b.dataset.opt;if(examen()){S.choix=k;S.rep[S.i]=k;rendreSeance();return}if(S.choix!=null)return;S.choix=k;repondre(k===q.bonne);sauver();rendreSeance();return}
+  if(b.id==="voir"){const t=$("#rep");S.texte=t?t.value:"";S.vu=true;rendreSeance();return}
+  if(b.dataset.auto!=null){repondre(b.dataset.auto==="1");sauver();rendreSeance();return}
+  if(b.id==="suivant"){if(examen()&&q.type==="qcm"&&S.res[S.i]==null){repondre(S.choix===q.bonne)}suivant();return}});
+$("#seance").addEventListener("input",e=>{if(e.target.id==="rep"&&S)S.texte=e.target.value});
+document.addEventListener("keydown",e=>{if(!S||S.fini||e.target.tagName==="TEXTAREA")return;const q=S.qs[S.i];
+  if(q.type==="qcm"&&/^[a-e1-5]$/i.test(e.key)){const k=isNaN(e.key)?e.key.toLowerCase().charCodeAt(0)-97:+e.key-1;const b=document.querySelector(`[data-opt="${k}"]`);if(b)b.click()}
+  if(e.key==="Enter"){const b=$("#suivant");if(b)b.click()}});
+$("#app").addEventListener("click",async e=>{const b=e.target.closest("[data-go],[data-onglet],[data-fsuj],[data-fdom],[data-lue],#copier,#restaurer");if(!b)return;
+  if(b.dataset.onglet){ongletAnnales=b.dataset.onglet;rendre();return}
+  if(b.dataset.fsuj!=null){filtreSujets=b.dataset.fsuj;rendre();return}
+  if(b.dataset.fdom!=null){filtreDom=b.dataset.fdom;rendre();return}
+  if(b.dataset.lue){const n=b.dataset.lue;if(etat.lues[n])delete etat.lues[n];else etat.lues[n]=true;sauver();rendre();return}
+  if(b.id==="copier"){try{await navigator.clipboard.writeText(btoa(unescape(encodeURIComponent(JSON.stringify(etat)))));$("#msgSauv").textContent="Sauvegarde copiée. Colle-la dans une note pour la garder."}catch(x){$("#msgSauv").textContent="La copie n’est pas autorisée ici."}return}
+  if(b.id==="restaurer"){$("#dlgBox").innerHTML=`<p style="margin-top:0">Colle ta sauvegarde ci-dessous :</p><textarea id="dTxt"></textarea><div class="grid" style="--min:140px;margin-top:14px"><button class="btn blanc" id="dNon">Annuler</button><button class="btn" id="dOui">Restaurer</button></div>`;$("#dlg").classList.remove("hide");
+    $("#dNon").onclick=()=>$("#dlg").classList.add("hide");$("#dOui").onclick=()=>{try{const e2=JSON.parse(decodeURIComponent(escape(atob($("#dTxt").value.trim()))));if(e2.v!==1)throw 0;etat=e2;sauver();$("#dlg").classList.add("hide");rendre()}catch(x){$("#dTxt").style.borderColor="var(--corail)"}};return}
+  const [k,v]=b.dataset.go.split(":");
+  if(k==="prio")lancer("global","Séance prioritaire",selection(20),null);
+  else if(k==="examen")lancer("examen","Examen blanc",selectionExamen(20),60);
+  else if(k==="erreurs")lancer("erreurs","Mes erreurs",tirage(TOUTES.filter(aRevoir),15),null);
+  else if(k==="theme")lancer("theme",THEMES[v].l,selection(10,v),null);
+  else if(k==="annale"){const s=D.sessions.find(x=>x.id===v);lancer("annale",intituleAnnale(s),qAnnale(s),60)}
+  else if(k==="annaleLibre"){const s=D.sessions.find(x=>x.id===v);lancer("theme","Entraînement · "+s.libelle,qAnnale(s),null)}
+  else if(k==="ficheAnnales")lancer("theme","Annales · fiche "+v,D.annales.filter(q=>q.fiche===+v).sort(()=>Math.random()-.5),null);
+  else if(k==="ficheBanque")lancer("theme","Fiche "+v,D.banque.filter(q=>q.fiche===+v).sort(()=>Math.random()-.5),null)});
+$("#app").addEventListener("input",e=>{if(e.target.id==="rech"){recherche=e.target.value;const pos=e.target.selectionStart;const tmp=document.createElement("div");tmp.innerHTML=vueFiches();$("#listeFiches").replaceWith(tmp.querySelector("#listeFiches"))}});
+
+/* ---------- Routage ---------- */
+function lireRoute(){const h=(location.hash||"#accueil").slice(1);const m=h.match(/^(annale|fiche)-(.+)$/);if(m){route=m[1];param=m[2]}else{route=["accueil","annales","fiches","progression"].includes(h)?h:"accueil";param=""}}
+function rendre(){if(!D)return;let h="";
+  if(route==="accueil")h=vueAccueil();else if(route==="annales")h=vueAnnales();else if(route==="annale")h=vueAnnale(param);
+  else if(route==="fiches")h=vueFiches();else if(route==="fiche")h=vueFiche(+param);else h=vueProgression();
+  $("#app").innerHTML=h;const onglet=route==="annale"?"annales":route==="fiche"?"fiches":route;
+  document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-current",t.dataset.r===onglet?"page":"false"))}
+addEventListener("hashchange",()=>{lireRoute();rendre();scrollTo(0,0)});
+
+/* ---------- Démarrage ---------- */
+etat=chargerLocal();
+fetch("data.json").then(r=>r.json()).then(d=>{D=d;
+  D.banque.forEach(q=>{q.session="";q.sujet=""});
+  TOUTES=D.banque.concat(D.annales);TOUTES.forEach(q=>PAR_ID[q.id]=q);
+  D.sujets.forEach(s=>{parCode[s.id]=s;poidsFiche[s.fiche]=(poidsFiche[s.fiche]||0)+s.questions});
+  maxFiche=Math.max(1,...Object.values(poidsFiche));planifier();lireRoute();rendre();brancherDb()})
+.catch(()=>{$("#app").innerHTML='<p class="neo" style="padding:18px">Impossible de charger le contenu. Recharge la page.</p>'});
+}
+</script>
+</body>
+</html>
